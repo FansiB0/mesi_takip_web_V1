@@ -4,6 +4,7 @@ import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { formatCurrency } from '../../utils/calculations';
+import dayjs from 'dayjs';
 
 const ReportsAnalytics: React.FC = () => {
   const { salaries, overtimes, leaves } = useData();
@@ -25,7 +26,7 @@ const ReportsAnalytics: React.FC = () => {
     
     // Yıl için ücretsiz izin kesintilerini hesapla
     const yearLeaves = userLeaves.filter(leave => {
-      const leaveYear = new Date(leave.startDate).getFullYear().toString();
+      const leaveYear = dayjs(leave.startDate).year().toString();
       return leaveYear === selectedYear && leave.leaveType === 'unpaid' && leave.status === 'approved';
     });
     
@@ -81,9 +82,9 @@ const ReportsAnalytics: React.FC = () => {
     return monthNames.map(month => {
       const monthSalaries = userSalaries.filter(s => s.month === month && s.year.toString() === selectedYear);
       const monthOvertimes = userOvertimes.filter(o => {
-        const overtimeDate = new Date(o.date);
-        return overtimeDate.getMonth() === monthNames.indexOf(month) && 
-               overtimeDate.getFullYear().toString() === selectedYear;
+        const overtimeDate = dayjs(o.date);
+        return overtimeDate.month() === monthNames.indexOf(month) && 
+               overtimeDate.year().toString() === selectedYear;
       });
       
       const totalSalary = monthSalaries.reduce((sum, s) => sum + s.netSalary, 0);

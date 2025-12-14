@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Calculator, TrendingUp, AlertCircle } from 'lucide-react';
 import { calculateSeverancePay, calculateUnemploymentBenefits, formatCurrency } from '../../utils/calculations';
+import dayjs from 'dayjs';
 
 const CompensationCalculators: React.FC = () => {
   const [severanceData, setSeveranceData] = useState({
     grossSalary: '',
     startDate: '',
-    endDate: new Date().toISOString().split('T')[0]
+    endDate: dayjs().format('YYYY-MM-DD')
   });
 
   const [unemploymentData, setUnemploymentData] = useState({

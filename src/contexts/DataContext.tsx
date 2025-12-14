@@ -3,6 +3,7 @@ import { Salary, Overtime, Leave, Holiday } from '../types';
 import { turkeyHolidays } from '../utils/turkeyHolidays';
 import { overtimeService, leaveService, salaryService } from '../services/dataService';
 import { useAuth } from './AuthContext';
+import dayjs from 'dayjs';
 
 interface DataContextType {
   // Salary data
@@ -114,7 +115,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         netSalary: s.netSalary,
         bonus: s.bonus,
         besDeduction: s.besDeduction,
-        createdAt: s.createdAt?.toDate?.()?.toISOString() || new Date().toISOString()
+        createdAt: s.createdAt?.toDate?.()?.toISOString() || dayjs().toISOString()
       }));
       setSalaries(convertedSalaries);
       
@@ -154,7 +155,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const newSalary: Salary = {
           ...salary,
           id,
-          createdAt: new Date().toISOString().split('T')[0]
+          createdAt: dayjs().format('YYYY-MM-DD')
         };
         setSalaries(prev => [...prev, newSalary]);
       }

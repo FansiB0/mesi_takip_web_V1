@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Plus, Calendar, CheckCircle, XCircle, Clock, Trash2, Edit } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { formatDate } from '../../utils/calculations';
+import { formatDate, diffInDays } from '../../utils/dateUtils';
 import { useSettings } from '../../contexts/SettingsContext';
+import dayjs from 'dayjs';
 
 const LeaveManagement: React.FC = () => {
   const { leaves, addLeave, deleteLeave } = useData();
@@ -23,21 +24,19 @@ const LeaveManagement: React.FC = () => {
 
   const calculateDays = (startDate: string, endDate: string) => {
     if (!startDate || !endDate) return 0;
-    const start = new Date(startDate);
-    const end = new Date(endDate);
-    const diffTime = Math.abs(end.getTime() - start.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-    return diffDays;
+    const start = dayjs(startDate);
+    const end = dayjs(endDate);
+    return diffInDays(end, start) + 1;
   };
 
   // Yıllık izin hakkı hesaplama fonksiyonu
   const getAnnualLeaveEntitlement = () => {
     if (!user?.startDate) return 0; // İşe başlama tarihi yoksa 0 gün
     
-    const start = new Date(user.startDate);
-    const now = new Date();
-    const years = now.getFullYear() - start.getFullYear();
-    const months = now.getMonth() - start.getMonth();
+    const start = dayjs(user.startDate);
+    const now = dayjs();
+    const years = now.year() - start.year();
+    const months = now.month() - start.month();
     
     // 1 yılı dolmamışsa yıllık izin hakkı yok
     if (years < 1) return 0;

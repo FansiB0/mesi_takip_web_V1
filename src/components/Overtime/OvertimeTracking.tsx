@@ -4,6 +4,7 @@ import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { calculateOvertimePay } from '../../utils/calculations';
+import { formatDate, getDateFormatFromSettings } from '../../utils/dateUtils';
 
 const OvertimeTracking: React.FC = () => {
   const { overtimes, addOvertime, deleteOvertime } = useData();
@@ -189,7 +190,7 @@ const OvertimeTracking: React.FC = () => {
                   <tr key={overtime.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
                     <td className="py-3 px-4">
                       <div className="font-medium text-gray-900 dark:text-white">
-                        {new Date(overtime.date).toLocaleDateString('tr-TR')}
+                        {formatDate(overtime.date, getDateFormatFromSettings(settings.appearance))}
                       </div>
                     </td>
                     <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">

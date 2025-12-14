@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { settingsService } from '../services/settingsService';
 import { useAuth } from './AuthContext';
+import { getDateFormatFromSettings } from '../utils/dateUtils';
 
 interface UserSettings {
   profile: {
@@ -77,7 +78,7 @@ const defaultSettings: UserSettings = {
   appearance: {
     theme: 'light',
     language: 'tr',
-    dateFormat: 'DD/MM/YYYY',
+    dateFormat: 'DD.MM.YYYY',
     numberFormat: 'tr-TR'
   }
 };
@@ -143,7 +144,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({ children }) 
               appearance: {
                 theme: (firebaseSettings.theme === 'system' ? 'auto' : firebaseSettings.theme) || defaultSettings.appearance.theme,
                 language: firebaseSettings.language || defaultSettings.appearance.language,
-                dateFormat: defaultSettings.appearance.dateFormat,
+                dateFormat: getDateFormatFromSettings({ dateFormat: defaultSettings.appearance.dateFormat }),
                 numberFormat: defaultSettings.appearance.numberFormat
               }
             };

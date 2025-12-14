@@ -5,6 +5,15 @@ import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { formatCurrency, calculateGrossSalary } from '../../utils/calculations';
+import dayjs from 'dayjs';
+import { 
+  formatDate, 
+  isSameMonth, 
+  getMonthLabel, 
+  getCurrentDate,
+  getDateFormatFromSettings,
+  isPast
+} from '../../utils/dateUtils';
 
 interface DashboardProps {
   onNavigateToSettings: () => void;
@@ -34,11 +43,11 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
     
     // Mesai verilerini kontrol et
     if (userOvertimes.length > 0) {
-      const currentMonth = new Date().getMonth();
-      const currentYear = new Date().getFullYear();
+      const currentMonth = dayjs().month();
+      const currentYear = dayjs().year();
       const currentMonthOvertimes = userOvertimes.filter(overtime => {
-        const overtimeDate = new Date(overtime.date);
-        return overtimeDate.getMonth() === currentMonth && overtimeDate.getFullYear() === currentYear;
+        const overtimeDate = dayjs(overtime.date);
+        return overtimeDate.month() === currentMonth && overtimeDate.year() === currentYear;
       });
       
       console.log('📊 Current Month Overtimes:', currentMonthOvertimes.length);
@@ -62,34 +71,33 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
   const userLeaves = leaves.filter(leave => leave.userId === user?.id);
   
   // Get upcoming holidays
-  const today = new Date();
+  const today = dayjs();
   const upcomingHolidays = holidays
-    .filter(holiday => new Date(holiday.date) > today)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+    .filter(holiday => dayjs(holiday.date).isAfter(today))
+    .sort((a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf())
     .slice(0, 3);
 
   // Güncel ay için tahmini maaş hesaplama
   const calculateCurrentMonthSalary = () => {
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
+    const currentDate = dayjs();
+    const currentMonth = currentDate.month();
+    const currentYear = currentDate.year();
     
     console.log('🔍 Calculating for month:', currentMonth, 'year:', currentYear);
     
     // Bu ay için girilen fazla mesailer
     const currentMonthOvertimes = userOvertimes.filter(overtime => {
-      const overtimeDate = new Date(overtime.date);
-      const isCurrentMonth = overtimeDate.getMonth() === currentMonth && overtimeDate.getFullYear() === currentYear;
+      const overtimeDate = dayjs(overtime.date);
+      const isCurrentMonth = overtimeDate.month() === currentMonth && overtimeDate.year() === currentYear;
       console.log('🔍 Overtime:', overtime.date, 'isCurrentMonth:', isCurrentMonth);
       return isCurrentMonth;
     });
     
     // Eğer bu ay için mesai yoksa, son 30 günlük mesaileri göster
     const last30DaysOvertimes = userOvertimes.filter(overtime => {
-      const overtimeDate = new Date(overtime.date);
-      const thirtyDaysAgo = new Date();
-      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      return overtimeDate >= thirtyDaysAgo;
+      const overtimeDate = dayjs(overtime.date);
+      const thirtyDaysAgo = dayjs().subtract(30, 'day');
+      return overtimeDate.isAfter(thirtyDaysAgo);
     });
     
     // Bu ay için mesai yoksa son 30 günlük mesaileri kullan
@@ -102,10 +110,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
     
     // Bu ay için girilen izinler
     const currentMonthLeaves = userLeaves.filter(leave => {
-      const leaveStart = new Date(leave.startDate);
-      const leaveEnd = new Date(leave.endDate);
-      return (leaveStart.getMonth() === currentMonth && leaveStart.getFullYear() === currentYear) ||
-             (leaveEnd.getMonth() === currentMonth && leaveEnd.getFullYear() === currentYear);
+      const leaveStart = dayjs(leave.startDate);
+      const leaveEnd = dayjs(leave.endDate);
+      return (leaveStart.month() === currentMonth && leaveStart.year() === currentYear) ||
+             (leaveEnd.month() === currentMonth && leaveEnd.year() === currentYear);
     });
     
     // Ücretsiz izin günlerini hesapla
@@ -148,15 +156,15 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
     console.log('📊 Current leaves:', userLeaves.length);
     
     // Debug: Mevcut ay ve yıl bilgisi
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
+    const currentDate = dayjs();
+    const currentMonth = currentDate.month();
+    const currentYear = currentDate.year();
     console.log('📅 Current month/year:', currentMonth, currentYear);
     
     // Debug: Mesai verilerinin tarihlerini kontrol et
     userOvertimes.forEach(overtime => {
-      const overtimeDate = new Date(overtime.date);
-      console.log('📊 Overtime date:', overtime.date, 'Month:', overtimeDate.getMonth(), 'Year:', overtimeDate.getFullYear());
+      const overtimeDate = dayjs(overtime.date);
+      console.log('📊 Overtime date:', overtime.date, 'Month:', overtimeDate.month(), 'Year:', overtimeDate.year());
     });
     
     return calculateCurrentMonthSalary();
@@ -173,9 +181,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
   // Yıllık izin hakkı hesaplama
   const getAnnualLeaveEntitlement = () => {
     if (!user?.startDate) return 0;
-    const start = new Date(user.startDate);
-    const now = new Date();
-    const years = now.getFullYear() - start.getFullYear();
+    const start = dayjs(user.startDate);
+    const now = dayjs();
+    const years = now.year() - start.year();
     if (years < 1) return 0;
     
     // Settings'ten alınan yıllık izin hakkı
@@ -188,22 +196,24 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
 
   // Geçen ay ile karşılaştırma
   const getCurrentMonthComparison = () => {
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
+    const currentDate = dayjs();
+    const currentMonth = currentDate.month();
+    const currentYear = currentDate.year();
     
     // Bu ayın maaş verisi
     const currentMonthSalaryData = userSalaries.find(salary => {
-      const salaryDate = new Date(salary.year, getMonthNumber(salary.month), 1);
-      return salaryDate.getMonth() === currentMonth && salaryDate.getFullYear() === currentYear;
+      const salaryMonthIndex = getMonthNumber(salary.month);
+      const salaryDate = dayjs().year(salary.year).month(salaryMonthIndex).date(1);
+      return salaryDate.month() === currentMonth && salaryDate.year() === currentYear;
     });
     
     // Geçen ayın maaş verisi
     const previousMonth = currentMonth === 0 ? 11 : currentMonth - 1;
     const previousYear = currentMonth === 0 ? currentYear - 1 : currentYear;
     const previousMonthSalaryData = userSalaries.find(salary => {
-      const salaryDate = new Date(salary.year, getMonthNumber(salary.month), 1);
-      return salaryDate.getMonth() === previousMonth && salaryDate.getFullYear() === previousYear;
+      const salaryMonthIndex = getMonthNumber(salary.month);
+      const salaryDate = dayjs().year(salary.year).month(salaryMonthIndex).date(1);
+      return salaryDate.month() === previousMonth && salaryDate.year() === previousYear;
     });
 
     if (!currentMonthSalaryData || !previousMonthSalaryData) {
@@ -222,7 +232,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
 
   // Yıllık karşılaştırma
   const getYearlyComparison = () => {
-    const currentYear = new Date().getFullYear();
+    const currentYear = dayjs().year();
     const currentYearSalaries = userSalaries.filter(salary => salary.year === currentYear);
     const previousYearSalaries = userSalaries.filter(salary => salary.year === currentYear - 1);
 
@@ -283,7 +293,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
         </div>
         <div className="text-right">
           <p className="text-sm text-gray-500 dark:text-gray-400">Son güncellenme</p>
-          <p className="font-medium text-gray-900 dark:text-white">{new Date().toLocaleDateString('tr-TR')}</p>
+          <p className="font-medium text-gray-900 dark:text-white">{getCurrentDate(getDateFormatFromSettings(settings.appearance))}</p>
         </div>
       </div>
 
@@ -411,7 +421,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
                 <div key={overtime.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
                   <div>
                     <p className="font-medium text-gray-900 dark:text-white">
-                      {new Date(overtime.date).toLocaleDateString('tr-TR')}
+                      {formatDate(overtime.date, getDateFormatFromSettings(settings.appearance))}
                     </p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
                       {overtime.hours} saat - {overtime.overtimeType === 'normal' ? 'Normal' : overtime.overtimeType === 'weekend' ? 'Hafta Sonu' : 'Tatil'}
@@ -444,7 +454,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
                   <p key={holiday.id} className="text-green-100">
                     {index === 0 ? 'Bir sonraki tatil: ' : `${index + 1}. `}
                     <span className="font-medium">
-                      {new Date(holiday.date).toLocaleDateString('tr-TR')} - {holiday.name}
+                      {formatDate(holiday.date, getDateFormatFromSettings(settings.appearance))} - {holiday.name}
                     </span>
                   </p>
                 ))}

@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus, Calendar as CalendarIcon, Trash2, Edit } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
-import { formatDate } from '../../utils/calculations';
+import { formatDate } from '../../utils/dateUtils';
+import dayjs from 'dayjs';
 
 const CalendarView: React.FC = () => {
   const { holidays, addHoliday, deleteHoliday } = useData();
   const { overtimes, leaves } = useData();
   const { user } = useAuth();
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(dayjs());
   const [showAddHoliday, setShowAddHoliday] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newHoliday, setNewHoliday] = useState({
@@ -24,13 +25,13 @@ const CalendarView: React.FC = () => {
 
   const dayNames = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
-  const getDaysInMonth = (date: Date) => {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const daysInMonth = lastDay.getDate();
-    const startingDayOfWeek = (firstDay.getDay() + 6) % 7; // Monday = 0
+  const getDaysInMonth = (date: dayjs.Dayjs) => {
+    const year = date.year();
+    const month = date.month();
+    const firstDay = dayjs().year(year).month(month).date(1);
+    const lastDay = firstDay.endOf('month');
+    const daysInMonth = lastDay.date();
+    const startingDayOfWeek = (firstDay.day() + 6) % 7; // Monday = 0
 
     const days = [];
     
@@ -41,48 +42,43 @@ const CalendarView: React.FC = () => {
     
     // Add days of the month
     for (let day = 1; day <= daysInMonth; day++) {
-      days.push(new Date(year, month, day));
+      days.push(dayjs().year(year).month(month).date(day));
     }
     
     return days;
   };
 
   // Tarih formatını YYYY-MM-DD formatına çeviren yardımcı fonksiyon
-  const formatDateToYYYYMMDD = (date: Date) => {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+  const formatDateToYYYYMMDD = (date: dayjs.Dayjs) => {
+    return date.format('YYYY-MM-DD');
   };
 
-  const isHoliday = (date: Date | null) => {
+  const isHoliday = (date: dayjs.Dayjs | null) => {
     if (!date) return false;
     const dateStr = formatDateToYYYYMMDD(date);
     return holidays.some(holiday => holiday.date === dateStr);
   };
 
-  const getHolidayName = (date: Date | null) => {
+  const getHolidayName = (date: dayjs.Dayjs | null) => {
     if (!date) return '';
     const dateStr = formatDateToYYYYMMDD(date);
     const holiday = holidays.find(holiday => holiday.date === dateStr);
     return holiday?.name || '';
   };
 
-  const isWeekend = (date: Date | null) => {
+  const isWeekend = (date: dayjs.Dayjs | null) => {
     if (!date) return false;
-    const day = date.getDay();
+    const day = date.day();
     return day === 0 || day === 6; // Sunday or Saturday
   };
 
   const navigateMonth = (direction: 'prev' | 'next') => {
     setCurrentDate(prev => {
-      const newDate = new Date(prev);
       if (direction === 'prev') {
-        newDate.setMonth(prev.getMonth() - 1);
+        return prev.subtract(1, 'month');
       } else {
-        newDate.setMonth(prev.getMonth() + 1);
+        return prev.add(1, 'month');
       }
-      return newDate;
     });
   };
 
@@ -96,18 +92,14 @@ const CalendarView: React.FC = () => {
   const userOvertimes = overtimes.filter(o => o.userId === user?.id);
   const userLeaves = leaves.filter(l => l.userId === user?.id);
 
-  const getDayEvents = (date: Date | null) => {
+  const getDayEvents = (date: dayjs.Dayjs | null) => {
     if (!date) return { holiday: null, leave: null, overtime: null };
     const dateStr = formatDateToYYYYMMDD(date);
     const holiday = holidays.find(h => h.date === dateStr);
     const leave = userLeaves.find(l => {
-      // Tarih karşılaştırması için yerel tarih formatını kullan
-      const start = new Date(l.startDate);
-      const end = new Date(l.endDate);
-      const currentDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      const startDate = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      const endDate = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-      return currentDate >= startDate && currentDate <= endDate;
+      const start = dayjs(l.startDate);
+      const end = dayjs(l.endDate);
+      return date.isSameOrAfter(start, 'day') && date.isSameOrBefore(end, 'day');
     });
     const overtime = userOvertimes.find(o => o.date === dateStr);
     return { holiday, leave, overtime };
@@ -299,11 +291,11 @@ const CalendarView: React.FC = () => {
                     </span>
                   )}
                   <span className={`text-xs px-2 py-1 rounded-full ${
-                    new Date(holiday.date) > new Date() 
+                    dayjs(holiday.date).isAfter(dayjs()) 
                       ? 'bg-blue-100 dark:bg-blue-900/20 text-blue-800 dark:text-blue-400' 
                       : 'bg-gray-100 dark:bg-gray-600 text-gray-800 dark:text-gray-300'
                   }`}>
-                    {new Date(holiday.date) > new Date() ? 'Yaklaşan' : 'Geçmiş'}
+                    {dayjs(holiday.date).isAfter(dayjs()) ? 'Yaklaşan' : 'Geçmiş'}
                   </span>
                   <button
                     onClick={() => deleteHoliday(holiday.id)}
