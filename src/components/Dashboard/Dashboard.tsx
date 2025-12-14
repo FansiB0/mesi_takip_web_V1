@@ -5,6 +5,10 @@ import { useData } from '../../contexts/DataContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { formatCurrency, calculateGrossSalary } from '../../utils/calculations';
+import Card from '../ui/Card';
+import LoadingSkeleton from '../ui/LoadingSkeleton';
+import EmptyState from '../ui/EmptyState';
+import SectionHeader from '../ui/SectionHeader';
 
 interface DashboardProps {
   onNavigateToSettings: () => void;
@@ -373,65 +377,69 @@ const Dashboard: React.FC<DashboardProps> = ({ onNavigateToSettings }) => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Son Maaş Ödemeleri</h3>
-          <div className="space-y-3">
-            {userSalaries.length > 0 ? (
-              userSalaries.slice(-3).reverse().map((salary) => (
-                <div key={salary.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">{salary.month} {salary.year}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Net: {formatCurrency(salary.netSalary)}
-                    </p>
+        <Card>
+          <div className="p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Son Maaş Ödemeleri</h3>
+            <div className="space-y-3">
+              {userSalaries.length > 0 ? (
+                userSalaries.slice(-3).reverse().map((salary) => (
+                  <div key={salary.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div>
+                      <p className="font-medium text-gray-900 dark:text-white">{salary.month} {salary.year}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        Net: {formatCurrency(salary.netSalary)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(salary.netSalary)}</p>
+                      {salary.bonus > 0 && (
+                        <p className="text-xs text-blue-600 dark:text-blue-400">+{formatCurrency(salary.bonus)} ikramiye</p>
+                      )}
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(salary.netSalary)}</p>
-                    {salary.bonus > 0 && (
-                      <p className="text-xs text-blue-600 dark:text-blue-400">+{formatCurrency(salary.bonus)} ikramiye</p>
-                    )}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="text-center py-8">
-                <DollarSign className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-                <p className="text-gray-500 dark:text-gray-400 mb-2">Henüz maaş verisi girilmemiş</p>
-                <p className="text-sm text-gray-400 dark:text-gray-500">Maaş yönetimi bölümünden maaş verilerinizi girebilirsiniz</p>
-              </div>
-            )}
+                ))
+              ) : (
+                <EmptyState
+                  icon={<DollarSign className="h-12 w-12 text-gray-300 dark:text-gray-600" />}
+                  title="Henüz maaş verisi girilmemiş"
+                  description="Maaş yönetimi bölümünden maaş verilerinizi girebilirsiniz"
+                />
+              )}
+            </div>
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Son Fazla Mesailer</h3>
-          <div className="space-y-3">
-            {userOvertimes.length > 0 ? (
-              userOvertimes.slice(-3).reverse().map((overtime) => (
-                <div key={overtime.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
-                      {new Date(overtime.date).toLocaleDateString('tr-TR')}
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {overtime.hours} saat - {overtime.overtimeType === 'normal' ? 'Normal' : overtime.overtimeType === 'weekend' ? 'Hafta Sonu' : 'Tatil'}
-                    </p>
+        <Card>
+          <div className="p-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Son Fazla Mesailer</h3>
+            <div className="space-y-3">
+              {userOvertimes.length > 0 ? (
+                userOvertimes.slice(-3).reverse().map((overtime) => (
+                  <div key={overtime.id} className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div>
+                      <p className="font-medium text-gray-900 dark:text-white">
+                        {new Date(overtime.date).toLocaleDateString('tr-TR')}
+                      </p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        {overtime.hours} saat - {overtime.overtimeType === 'normal' ? 'Normal' : overtime.overtimeType === 'weekend' ? 'Hafta Sonu' : 'Tatil'}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(overtime.totalPayment)}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{formatCurrency(overtime.hourlyRate)}/saat</p>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold text-green-600 dark:text-green-400">{formatCurrency(overtime.totalPayment)}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">{formatCurrency(overtime.hourlyRate)}/saat</p>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="text-center py-8">
-                <Clock className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-                <p className="text-gray-500 dark:text-gray-400 mb-2">Henüz fazla mesai kaydı yok</p>
-                <p className="text-sm text-gray-400 dark:text-gray-500">Fazla mesai bölümünden mesai kayıtlarınızı girebilirsiniz</p>
-              </div>
-            )}
+                ))
+              ) : (
+                <EmptyState
+                  icon={<Clock className="h-12 w-12 text-gray-300 dark:text-gray-600" />}
+                  title="Henüz fazla mesai kaydı yok"
+                  description="Fazla mesai bölümünden mesai kayıtlarınızı girebilirsiniz"
+                />
+              )}
+            </div>
           </div>
-        </div>
+        </Card>
       </div>
 
       <div className="bg-gradient-to-r from-green-600 to-green-700 dark:from-green-700 dark:to-green-800 rounded-xl shadow-sm p-6 text-white">
