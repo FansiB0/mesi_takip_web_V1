@@ -4,6 +4,8 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { securityService } from '../../services/securityService';
+import { formatDate, getDateFormatFromSettings } from '../../utils/dateUtils';
+import dayjs from 'dayjs';
 
 const Settings: React.FC = () => {
   const { user, updateUser, logout } = useAuth();
@@ -67,9 +69,9 @@ const Settings: React.FC = () => {
   const calculateAnnualLeave = (startDate: string) => {
     if (!startDate) return '0';
     
-    const start = new Date(startDate);
-    const now = new Date();
-    const years = now.getFullYear() - start.getFullYear();
+    const start = dayjs(startDate);
+    const now = dayjs();
+    const years = now.year() - start.year();
     
     // 1 yıldan az çalışma süresi varsa 0 gün
     if (years < 1) return '0';
@@ -774,7 +776,7 @@ const Settings: React.FC = () => {
                     <p className="font-medium text-gray-900 dark:text-white">{session.device}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">{session.location}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-500">
-                      Son aktivite: {new Date(session.lastActive).toLocaleString('tr-TR')}
+                      Son aktivite: {formatDate(session.lastActive, getDateFormatFromSettings(settings.appearance))}
                     </p>
                   </div>
                   {session.current && (

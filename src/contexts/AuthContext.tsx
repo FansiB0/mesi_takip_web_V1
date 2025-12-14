@@ -4,6 +4,7 @@ import { loginUser, registerUser, logoutUser, onAuthStateChange, getCurrentUser 
 import { userProfileService } from '../services/userProfileService';
 import { settingsService } from '../services/settingsService';
 import { User as FirebaseUser } from 'firebase/auth';
+import dayjs from 'dayjs';
 
 interface AuthContextType {
   user: User | null;
@@ -51,7 +52,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             id: firebaseUser.uid,
             name: firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Kullanıcı',
             email: firebaseUser.email || '',
-            startDate: new Date().toISOString().split('T')[0],
+            startDate: dayjs().format('YYYY-MM-DD'),
             employeeType: 'normal'
           };
           setUser(userData);

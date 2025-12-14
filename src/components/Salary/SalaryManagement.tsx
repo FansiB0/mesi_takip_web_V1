@@ -5,6 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { calculateGrossSalary } from '../../utils/calculations';
 import { formatCurrency } from '../../utils/calculations';
+import dayjs from 'dayjs';
 
 const SalaryManagement: React.FC = () => {
   const { salaries, leaves, addSalary, deleteSalary } = useData();
@@ -34,16 +35,16 @@ const SalaryManagement: React.FC = () => {
     const gross = calculateGrossSalary(net, bes);
     
     // Bu ay için ücretsiz izin kontrolü
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
+    const currentDate = dayjs();
+    const currentMonth = currentDate.month();
+    const currentYear = currentDate.year();
     
     const userLeaves = leaves.filter(leave => leave.userId === user?.id);
     const currentMonthLeaves = userLeaves.filter(leave => {
-      const leaveStart = new Date(leave.startDate);
-      const leaveEnd = new Date(leave.endDate);
-      return (leaveStart.getMonth() === currentMonth && leaveStart.getFullYear() === currentYear) ||
-             (leaveEnd.getMonth() === currentMonth && leaveEnd.getFullYear() === currentYear);
+      const leaveStart = dayjs(leave.startDate);
+      const leaveEnd = dayjs(leave.endDate);
+      return (leaveStart.month() === currentMonth && leaveStart.year() === currentYear) ||
+             (leaveEnd.month() === currentMonth && leaveEnd.year() === currentYear);
     });
     
     const unpaidLeaveDays = currentMonthLeaves
