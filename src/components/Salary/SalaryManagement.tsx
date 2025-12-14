@@ -5,6 +5,9 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { calculateGrossSalary } from '../../utils/calculations';
 import { formatCurrency } from '../../utils/calculations';
+import Card from '../ui/Card';
+import EmptyState from '../ui/EmptyState';
+import SectionHeader from '../ui/SectionHeader';
 
 const SalaryManagement: React.FC = () => {
   const { salaries, leaves, addSalary, deleteSalary } = useData();
@@ -268,71 +271,73 @@ const SalaryManagement: React.FC = () => {
         </div>
       )}
 
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Maaş Geçmişi</h3>
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <DollarSign className="h-5 w-5 text-green-600" />
-              <span className="text-sm text-gray-600 dark:text-gray-400">
-                Toplam: {formatCurrency(userSalaries.reduce((sum, salary) => sum + salary.netSalary, 0))}
-              </span>
+      <Card>
+        <div className="p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Maaş Geçmişi</h3>
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <DollarSign className="h-5 w-5 text-green-600" />
+                <span className="text-sm text-gray-600 dark:text-gray-400">
+                  Toplam: {formatCurrency(userSalaries.reduce((sum, salary) => sum + salary.netSalary, 0))}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-        
-        {userSalaries.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-gray-200 dark:border-gray-700">
-                  <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Dönem</th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Net Maaş</th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Brüt Maaş</th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">İkramiye</th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">BES</th>
-                  <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">İşlemler</th>
-                </tr>
-              </thead>
-              <tbody>
-                {userSalaries.map((salary) => (
-                  <tr key={salary.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
-                    <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">
-                      {salary.month} {salary.year}
-                    </td>
-                    <td className="py-3 px-4 font-semibold text-green-600 dark:text-green-400">
-                      {formatCurrency(salary.netSalary)}
-                    </td>
-                    <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
-                      {formatCurrency(salary.grossSalary)}
-                    </td>
-                    <td className="py-3 px-4 text-blue-600 dark:text-blue-400">
-                      {salary.bonus > 0 ? formatCurrency(salary.bonus) : '-'}
-                    </td>
-                    <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
-                      {formatCurrency(salary.besDeduction)}
-                    </td>
-                    <td className="py-3 px-4">
-                      <button
-                        onClick={() => deleteSalary(salary.id)}
-                        className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    </td>
+          
+          {userSalaries.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-gray-700">
+                    <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Dönem</th>
+                    <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Net Maaş</th>
+                    <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Brüt Maaş</th>
+                    <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">İkramiye</th>
+                    <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">BES</th>
+                    <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">İşlemler</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="text-center py-8">
-            <DollarSign className="h-12 w-12 text-gray-300 dark:text-gray-600 mx-auto mb-4" />
-            <p className="text-gray-500 dark:text-gray-400 mb-2">Henüz maaş verisi girilmemiş</p>
-            <p className="text-sm text-gray-400 dark:text-gray-500">Yukarıdaki "Maaş Ekle" butonunu kullanarak maaş verilerinizi girebilirsiniz</p>
-          </div>
-        )}
-      </div>
+                </thead>
+                <tbody>
+                  {userSalaries.map((salary) => (
+                    <tr key={salary.id} className="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700">
+                      <td className="py-3 px-4 font-medium text-gray-900 dark:text-white">
+                        {salary.month} {salary.year}
+                      </td>
+                      <td className="py-3 px-4 font-semibold text-green-600 dark:text-green-400">
+                        {formatCurrency(salary.netSalary)}
+                      </td>
+                      <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
+                        {formatCurrency(salary.grossSalary)}
+                      </td>
+                      <td className="py-3 px-4 text-blue-600 dark:text-blue-400">
+                        {salary.bonus > 0 ? formatCurrency(salary.bonus) : '-'}
+                      </td>
+                      <td className="py-3 px-4 text-gray-700 dark:text-gray-300">
+                        {formatCurrency(salary.besDeduction)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <button
+                          onClick={() => deleteSalary(salary.id)}
+                          className="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyState
+              icon={<DollarSign className="h-12 w-12 text-gray-300 dark:text-gray-600" />}
+              title="Henüz maaş verisi girilmemiş"
+              description="Yukarıdaki 'Maaş Ekle' butonunu kullanarak maaş verilerinizi girebilirsiniz"
+            />
+          )}
+        </div>
+      </Card>
     </div>
   );
 };

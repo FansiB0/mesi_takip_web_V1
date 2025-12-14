@@ -56,7 +56,7 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
     <>
       {/* Mobile Menu Button */}
       <button
-        className="md:hidden fixed top-4 left-4 z-50 p-2 bg-white dark:bg-gray-800 rounded-lg shadow-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+        className="md:hidden fixed top-4 left-4 z-50 p-2 bg-gray-800 dark:bg-gray-700 rounded-lg shadow-md hover:bg-gray-700 dark:hover:bg-gray-600 transition-colors text-white"
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
       >
         {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -64,41 +64,41 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
 
       {/* Desktop Sidebar */}
       <div 
-        className={`hidden md:block bg-white dark:bg-gray-900 shadow-lg h-full fixed top-0 left-0 transition-all duration-300 ease-in-out z-40 ${
+        className={`hidden md:block bg-gray-900/90 backdrop-blur-sm border-r border-gray-700 shadow-lg h-full fixed top-0 left-0 transition-all duration-300 ease-in-out z-40 ${
           isCollapsed ? 'w-16' : 'w-64'
         }`}
       >
         {/* Toggle Button */}
         <button
           onClick={toggleSidebar}
-          className="absolute -right-3 top-6 bg-white dark:bg-gray-800 rounded-full p-1 shadow-md hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors z-50"
+          className="absolute -right-3 top-6 bg-gray-800 dark:bg-gray-700 rounded-full p-1 shadow-md hover:bg-gray-700 dark:hover:bg-gray-600 transition-colors z-50 border border-gray-700"
         >
           {isCollapsed ? (
-            <ChevronRight className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+            <ChevronRight className="h-4 w-4 text-gray-400" />
           ) : (
-            <ChevronLeft className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+            <ChevronLeft className="h-4 w-4 text-gray-400" />
           )}
         </button>
 
         {/* Logo/Brand Area */}
-        <div className="h-16 flex items-center justify-center border-b border-gray-200 dark:border-gray-700">
+        <div className="h-16 flex items-center justify-center border-b border-gray-700 pt-4">
           {!isCollapsed && (
             <div className="flex items-center">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+              <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mr-3 shadow-md">
                 <span className="text-white text-sm font-bold">₺</span>
               </div>
-              <span className="text-lg font-semibold text-gray-800 dark:text-white">Mesai Takip</span>
+              <span className="text-lg font-semibold text-white">Mesai Takip</span>
             </div>
           )}
           {isCollapsed && (
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-md">
               <span className="text-white text-sm font-bold">₺</span>
             </div>
           )}
         </div>
 
         {/* Navigation Menu */}
-        <nav className="mt-4 px-2">
+        <nav className="mt-4 px-2 space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -107,19 +107,19 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
               <button
                 key={item.id}
                 onClick={() => onTabChange(item.id)}
-                className={`w-full flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 mb-1 group ${
+                className={`w-full flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-all duration-200 group ${
                   isActive
-                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-r-2 border-blue-700 dark:border-blue-300'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
+                    ? 'bg-blue-600/20 text-blue-300 border-l-2 border-blue-400'
+                    : 'text-gray-400 hover:bg-gray-800/50 hover:text-gray-200'
                 }`}
                 title={isCollapsed ? item.label : undefined}
               >
-                <Icon className={`h-5 w-5 ${isCollapsed ? 'mx-auto' : 'mr-3'}`} />
+                <Icon className={`h-5 w-5 flex-shrink-0 ${isCollapsed ? 'mx-auto' : 'mr-3'}`} />
                 {!isCollapsed && (
                   <span className="truncate">{item.label}</span>
                 )}
                 {isCollapsed && (
-                  <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 dark:bg-gray-700 text-white dark:text-gray-200 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">
+                  <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-gray-200 text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">
                     {item.label}
                   </div>
                 )}
@@ -132,36 +132,36 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
       {/* Mobile Sidebar Overlay */}
       {isMobileMenuOpen && (
         <div 
-          className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-40 transition-opacity duration-300"
+          className="md:hidden fixed inset-0 bg-black bg-opacity-60 z-40 transition-opacity duration-300"
           onClick={closeMobileMenu}
         />
       )}
       
       {/* Mobile Sidebar */}
       <div 
-        className={`md:hidden fixed top-0 left-0 h-full bg-white dark:bg-gray-900 shadow-lg z-50 transition-transform duration-300 ease-in-out ${
+        className={`md:hidden fixed top-0 left-0 h-full bg-gray-900/90 backdrop-blur-sm border-r border-gray-700 shadow-lg z-50 transition-transform duration-300 ease-in-out ${
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
         style={{ width: '280px' }}
       >
         {/* Mobile Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-gray-700 pt-4">
           <div className="flex items-center">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mr-3 shadow-md">
               <span className="text-white text-sm font-bold">₺</span>
             </div>
-            <span className="text-lg font-semibold text-gray-800 dark:text-white">Mesai Takip</span>
+            <span className="text-lg font-semibold text-white">Mesai Takip</span>
           </div>
           <button
             onClick={closeMobileMenu}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400"
           >
-            <X className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Mobile Navigation */}
-        <nav className="mt-4 px-4">
+        <nav className="mt-4 px-4 space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -173,13 +173,13 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, onTabChange }) => {
                   onTabChange(item.id);
                   closeMobileMenu();
                 }}
-                className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors mb-1 ${
+                className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${
                   isActive
-                    ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-r-2 border-blue-700 dark:border-blue-300'
-                    : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
+                    ? 'bg-blue-600/20 text-blue-300 border-l-2 border-blue-400'
+                    : 'text-gray-400 hover:bg-gray-800/50 hover:text-gray-200'
                 }`}
               >
-                <Icon className="mr-3 h-5 w-5" />
+                <Icon className="mr-3 h-5 w-5 flex-shrink-0" />
                 <span>{item.label}</span>
               </button>
             );
